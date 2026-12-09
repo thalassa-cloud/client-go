@@ -93,6 +93,23 @@ func TestNewClient(t *testing.T) {
 			expectError: false,
 		},
 		{
+			name: "with base URL and method retries",
+			options: []Option{
+				WithBaseURL(server.URL),
+				WithRetriesForMethods(3, 1*time.Second, 5*time.Second, http.MethodGet),
+			},
+			expectError: false,
+		},
+		{
+			name: "with method retries requires methods",
+			options: []Option{
+				WithBaseURL(server.URL),
+				WithRetriesForMethods(3, 1*time.Second, 5*time.Second),
+			},
+			expectError: true,
+			errorMsg:    "at least one HTTP method is required",
+		},
+		{
 			name: "with base URL and rate limit",
 			options: []Option{
 				WithBaseURL(server.URL),
