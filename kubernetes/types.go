@@ -85,6 +85,10 @@ type KubernetesVersion struct {
 	ClusterAutoscalerVersion string `json:"clusterAutoscalerVersion,omitempty"`
 	// Istio service mesh version
 	IstioVersion string `json:"istioVersion"`
+	// DefaultOs is the node OS used when a node pool does not set os.
+	DefaultOs string `json:"defaultOs,omitempty"`
+	// AvailableOs lists node OS identities that can be selected for this version.
+	AvailableOs []string `json:"availableOs,omitempty"`
 }
 
 // KubernetesCluster represents a Kubernetes cluster in the Thalassa Cloud Platform.
@@ -379,6 +383,9 @@ type KubernetesNodePool struct {
 	NodeSettings      KubernetesNodeSettings            `json:"nodeSettings"`      // Node-specific settings
 	KubernetesVersion *KubernetesVersion                `json:"kubernetesVersion"` // Kubernetes version for node pool
 	UpgradeStrategy   KubernetesNodePoolUpgradeStrategy `json:"upgradeStrategy"`   // Upgrade strategy for node pool
+	// Os is the node operating system identity (for example ubuntu or debian).
+	// Changing os recreates all nodes in the pool.
+	Os string `json:"os,omitempty"`
 
 	// SecurityGroups is a list of security groups that are attached to the nodes / vmi in the node pool.
 	SecurityGroups []iaas.SecurityGroup `json:"securityGroups,omitempty"`
@@ -404,6 +411,8 @@ type CreateKubernetesNodePool struct {
 	EnableAutoHealing         bool                               `json:"enableAutoHealing"`         // Whether auto-healing is enabled
 	NodeSettings              KubernetesNodeSettings             `json:"nodeSettings"`              // Node-specific settings
 	ManageNodeAllocatable     bool                               `json:"manageNodeAllocatable"`     // ManageNodeAllocatable is a flag to manage the node allocatable resources.
+	// Os is the node operating system identity. Optional; defaults to the version defaultOs.
+	Os *string `json:"os,omitempty"`
 
 	// SecurityGroupAttachments is a list of security group identities that will be attached to the nodes / vmi in the node pool.
 	SecurityGroupAttachments []string `json:"securityGroupAttachments,omitempty"`
@@ -426,6 +435,8 @@ type UpdateKubernetesNodePool struct {
 	EnableAutoHealing     *bool                              `json:"enableAutoHealing"`     // Whether auto-healing is enabled
 	EnableAutoscaling     *bool                              `json:"enableAutoscaling"`     // Updated autoscaling setting
 	ManageNodeAllocatable bool                               `json:"manageNodeAllocatable"` // ManageNodeAllocatable is a flag to manage the node allocatable resources.
+	// Os is the node operating system identity. Changing os recreates all nodes in the pool.
+	Os *string `json:"os,omitempty"`
 
 	NodeSettings *KubernetesNodeSettings `json:"nodeSettings"` // Updated node settings
 
