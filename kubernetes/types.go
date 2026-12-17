@@ -66,6 +66,9 @@ type KubernetesVersion struct {
 	// After new versions are released, the old versions are marked as unsupported and cannot be used for auto upgrade policies.
 	// You can still use them for manual upgrades should they be enabled, however it is recommend to upgrade to the next available supported version.
 	Supported bool `json:"supported"`
+	// Preview marks an enabled version that can be selected for a new cluster or node pool
+	// before it is supported. Preview versions are not auto-upgrade targets.
+	Preview bool `json:"preview"`
 
 	// Core Kubernetes version
 	KubernetesVersion string `json:"kubernetesVersion"`
@@ -116,11 +119,13 @@ type KubernetesCluster struct {
 	DefaultNetworkPolicy        KubernetesDefaultNetworkPolicies      `json:"defaultNetworkPolicy"`        // Default network policy
 	DeleteProtection            bool                                  `json:"deleteProtection"`            // Whether deletion protection is enabled
 
-	ApiServerACLs         KubernetesApiServerACLs            `json:"apiServerACL"`                 // ApiServerACLs is the ACLs for the API server
-	DisablePublicEndpoint bool                               `json:"disablePublicEndpoint"`        // Whether public endpoint is disabled
-	AutoUpgradePolicy     KubernetesClusterAutoUpgradePolicy `json:"autoUpgradePolicy"`            // AutoUpgradePolicy is the auto upgrade policy for the cluster
-	MaintenanceDay        *uint                              `json:"maintenanceDay,omitempty"`     // MaintenanceDay is the day of the week when the cluster will be upgraded. Optional.
-	MaintenanceStartAt    *uint                              `json:"maintenanceStartAt,omitempty"` // MaintenanceStartAt is the time of day when the cluster will be upgraded. Optional.
+	ApiServerACLs         KubernetesApiServerACLs `json:"apiServerACL"`          // ApiServerACLs is the ACLs for the API server
+	DisablePublicEndpoint bool                    `json:"disablePublicEndpoint"` // Whether public endpoint is disabled
+	// TLSMinVersion is the minimum TLS version for the control plane, kubelet, and etcd.
+	TLSMinVersion      KubernetesClusterTLSMinVersion     `json:"tlsMinVersion,omitempty"`
+	AutoUpgradePolicy  KubernetesClusterAutoUpgradePolicy `json:"autoUpgradePolicy"`            // AutoUpgradePolicy is the auto upgrade policy for the cluster
+	MaintenanceDay     *uint                              `json:"maintenanceDay,omitempty"`     // MaintenanceDay is the day of the week when the cluster will be upgraded. Optional.
+	MaintenanceStartAt *uint                              `json:"maintenanceStartAt,omitempty"` // MaintenanceStartAt is the time of day when the cluster will be upgraded. Optional.
 
 	// ScheduledMaintenances is the list of scheduled maintenances for the cluster
 	ScheduledMaintenances []KubernetesClusterScheduledMaintenance `json:"scheduledMaintenances,omitempty"`
@@ -161,6 +166,9 @@ type CreateKubernetesCluster struct {
 	DefaultNetworkPolicy        KubernetesDefaultNetworkPolicies      `json:"defaultNetworkPolicy"`        // Default network policy
 	DisablePublicEndpoint       bool                                  `json:"disablePublicEndpoint"`       // Whether public endpoint is disabled
 	ApiServerACLs               KubernetesApiServerACLs               `json:"apiServerACL"`                // ApiServerACLs is the ACLs for the API server
+	// TLSMinVersion is the minimum TLS version for the control plane, kubelet, and etcd.
+	// Leave empty to use VersionTLS13 for Kubernetes 1.38 and newer, otherwise VersionTLS12.
+	TLSMinVersion KubernetesClusterTLSMinVersion `json:"tlsMinVersion,omitempty"`
 
 	// KubeProxyMode is the mode of the kube proxy. Default is ipvs.
 	KubeProxyMode *KubernetesClusterKubeProxyMode `json:"kubeProxyMode,omitempty"`
@@ -181,6 +189,16 @@ type CreateKubernetesCluster struct {
 	// These do not apply to the public endpoint. If you wish to configure ACLs for the public endpoint, you can use the AllowedCIDRs field.
 	SecurityGroupAttachments []string `json:"securityGroupAttachments,omitempty"`
 }
+
+// KubernetesClusterTLSMinVersion is the minimum TLS version for a Kubernetes cluster.
+type KubernetesClusterTLSMinVersion string
+
+const (
+	// KubernetesClusterTLSMinVersionTLS12 allows TLS 1.2 and TLS 1.3.
+	KubernetesClusterTLSMinVersionTLS12 KubernetesClusterTLSMinVersion = "VersionTLS12"
+	// KubernetesClusterTLSMinVersionTLS13 requires TLS 1.3.
+	KubernetesClusterTLSMinVersionTLS13 KubernetesClusterTLSMinVersion = "VersionTLS13"
+)
 
 type KubernetesApiServerACLs struct {
 	// AllowedCIDRs is a list of allowed CIDRs. Either a CIDR or an IP address.
@@ -218,6 +236,8 @@ type UpdateKubernetesCluster struct {
 	PodSecurityStandardsProfile *KubernetesClusterPodSecurityStandards `json:"podSecurityStandardsProfile,omitempty"` // Updated pod security standards
 	AuditLogProfile             *KubernetesClusterAuditLoggingProfile  `json:"auditLogProfile,omitempty"`             // Updated audit logging configuration
 	DisablePublicEndpoint       *bool                                  `json:"disablePublicEndpoint,omitempty"`       // Updated public endpoint setting
+	// TLSMinVersion updates the minimum TLS version when set. Omit to leave the current value unchanged.
+	TLSMinVersion *KubernetesClusterTLSMinVersion `json:"tlsMinVersion,omitempty"`
 	// ApiServerACLs updates the public API server ACL when set. Omit to leave unchanged.
 	// Prefer UpdateKubernetesClusterApiServerACL for dedicated updates.
 	ApiServerACLs *KubernetesApiServerACLs `json:"apiServerACL,omitempty"`
