@@ -66,6 +66,9 @@ type KubernetesVersion struct {
 	// After new versions are released, the old versions are marked as unsupported and cannot be used for auto upgrade policies.
 	// You can still use them for manual upgrades should they be enabled, however it is recommend to upgrade to the next available supported version.
 	Supported bool `json:"supported"`
+	// Preview marks an enabled version that can be selected for a new cluster or node pool
+	// before it is supported. Preview versions are not auto-upgrade targets.
+	Preview bool `json:"preview"`
 
 	// Core Kubernetes version
 	KubernetesVersion string `json:"kubernetesVersion"`
